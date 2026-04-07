@@ -1,0 +1,73 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: website-mysql-prod
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: website
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: website-backend-prod
+    restart: unless-stopped
+    ports:
+      - "8180:80"
+    environment:
+      - APP_DEBUG=false
+      - DATABASE_HOSTNAME=mysql
+      - DATABASE_DATABASE=website
+      - DATABASE_USERNAME=root
+      - DATABASE_PASSWORD=root123456
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - backend_uploads:/var/www/html/public/uploads
+      - backend_runtime:/var/www/html/runtime
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:8180
+    container_name: website-admin-prod
+    restart: unless-stopped
+    ports:
+      - "8181:80"
+    depends_on:
+      - backend
+
+  frontend-user:
+    build:
+      context: ./frontend-user
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:8180
+    container_name: website-user-prod
+    restart: unless-stopped
+    ports:
+      - "8182:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+  backend_uploads:
+  backend_runtime:

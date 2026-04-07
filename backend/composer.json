@@ -1,0 +1,47 @@
+{
+    "name": "app/website",
+    "description": "Official Website System",
+    "type": "project",
+    "require": {
+        "php": ">=7.3",
+        "topthink/framework": "^6.1",
+        "topthink/think-orm": "^2.0",
+        "topthink/think-view": "^1.0",
+        "topthink/think-multi-app": "^1.0",
+        "firebase/php-jwt": "^6.0",
+        "topthink/think-filesystem": "^1.0"
+    },
+    "require-dev": {
+        "topthink/think-trace": "^1.0",
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app"
+        },
+        "psr-0": {
+            "": "extend/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "tests\\": "tests"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "platform": {
+            "php": "7.3"
+        },
+        "audit": {
+            "abandoned": "ignore",
+            "block-insecure": false
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php think service:discover"
+        ],
+        "test": "phpunit"
+    }
+}
